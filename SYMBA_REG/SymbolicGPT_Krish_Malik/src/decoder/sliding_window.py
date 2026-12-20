@@ -8,6 +8,8 @@ Original file is located at
 """
 
 import json
+from pathlib import Path
+
 import numpy as np
 import torch
 import torch.nn as nn
@@ -15,10 +17,17 @@ from torch.utils.data import Dataset, DataLoader, random_split
 import torch.nn.functional as F
 import matplotlib.pyplot as plt
 
+SRC_DIR = Path(__file__).resolve().parents[1]
+EMBEDDINGS_PATH = SRC_DIR / "embeddings" / "tnet_embeddings_new.json"
+LABELS_PATH = SRC_DIR / "labels" / "tokenized_gpt_labels_with_full_funcs.json"
+OUTPUT_DIR = SRC_DIR.parent / "artifacts"
+CHECKPOINT_PATH = OUTPUT_DIR / "symbolic_gpt_decoder_sparse_regularized.pth"
+PREDICTIONS_PATH = OUTPUT_DIR / "predictions.json"
+
 # 1. Load Data
-with open("/content/tnet_embeddings_new.json", "r") as f:
+with EMBEDDINGS_PATH.open(encoding="utf-8") as f:
     embeddings_data = json.load(f)
-with open("/content/tokenized_gpt_labels_with_full_funcs.json", "r") as f:
+with LABELS_PATH.open(encoding="utf-8") as f:
     label_data = json.load(f)
 
 X = [torch.tensor(e["embedding"], dtype=torch.float32) for e in embeddings_data]
@@ -200,7 +209,8 @@ plt.legend()
 plt.grid()
 plt.show()
 
-torch.save(model.state_dict(), "symbolic_gpt_decoder_sparse_debugged.pth")
+OUTPUT_DIR.mkdir(exist_ok=True)
+torch.save(model.state_dict(), OUTPUT_DIR / "symbolic_gpt_decoder_sparse_debugged.pth")
 
 """### Better generalisation and early stopping"""
 
@@ -213,9 +223,9 @@ import torch.nn.functional as F
 import matplotlib.pyplot as plt
 
 # 1. Load Data
-with open("/content/tnet_embeddings_new.json", "r") as f:
+with EMBEDDINGS_PATH.open(encoding="utf-8") as f:
     embeddings_data = json.load(f)
-with open("/content/tokenized_gpt_labels_with_full_funcs.json", "r") as f:
+with LABELS_PATH.open(encoding="utf-8") as f:
     label_data = json.load(f)
 
 X = [torch.tensor(e["embedding"], dtype=torch.float32) for e in embeddings_data]
@@ -385,7 +395,7 @@ plt.legend()
 plt.grid()
 plt.show()
 
-torch.save(model.state_dict(), "symbolic_gpt_decoder_sparse_regularized.pth")
+torch.save(model.state_dict(), CHECKPOINT_PATH)
 
 """## PREDICTIONS.json"""
 
@@ -397,7 +407,7 @@ from torch.utils.data import DataLoader
 # -----------------------------
 # 1. Load dataset + vocab
 # -----------------------------
-with open("/content/tokenized_gpt_labels_with_full_funcs.json", "r") as f:
+with LABELS_PATH.open(encoding="utf-8") as f:
     label_data = json.load(f)
 
 vocab = label_data["vocab"]
@@ -411,7 +421,7 @@ eos_token_id = vocab["<EOS>"]
 # -----------------------------
 # 2. Load embeddings
 # -----------------------------
-with open("/content/tnet_embeddings_new.json", "r") as f:
+with EMBEDDINGS_PATH.open(encoding="utf-8") as f:
     embeddings_data = json.load(f)
 
 X = [torch.tensor(e["embedding"], dtype=torch.float32) for e in embeddings_data]
@@ -503,7 +513,7 @@ class SymbolicDecoder(nn.Module):
 # -----------------------------
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-checkpoint = torch.load("/content/symbolic_gpt_decoder_sparse_regularized.pth", map_location=device)
+checkpoint = torch.load(CHECKPOINT_PATH, map_location=device)
 pos_embedding_shape = checkpoint['pos_embedding'].shape
 saved_max_len = pos_embedding_shape[1] - 1
 
@@ -565,7 +575,7 @@ with torch.no_grad():
 # -----------------------------
 # 7. Save predictions.json
 # -----------------------------
-with open("/content/predictions.json", "w") as f:
+with PREDICTIONS_PATH.open("w", encoding="utf-8") as f:
     json.dump(predictions, f, indent=2)
 
-print("✅ Predictions saved to predictions.json")
+print(f"Predictions saved to {PREDICTIONS_PATH}")
