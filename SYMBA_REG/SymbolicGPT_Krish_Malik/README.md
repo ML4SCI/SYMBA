@@ -14,7 +14,7 @@ It is part of the ML4SCI / Symba Lab work during **Google Summer of Code (GSoC)*
 │   ├── data_cloud.py                 # Data cloud generation utilities
 │   ├── data_clouds.json              # Pre-generated example data clouds
 │   ├── feynman_parse_trees.json      # Parsed Feynman diagram trees
-│   └── predictions.json              # Model predictions output (new)
+│   └── predictions.json              # Example predictions
 │
 ├── src/
 │   ├── parser/
@@ -48,7 +48,7 @@ Contains all datasets, preprocessed artifacts, and model outputs. These form the
 - **data_cloud.py** → Script for generating “data clouds”: synthetic samples around each equation, simulating noisy experimental observations.  
 - **data_clouds.json** → Serialized data clouds produced by `data_cloud.py`. Contains equation-specific numerical datasets for training.  
 - **feynman_parse_trees.json** → JSON representation of Feynman equations as structured parse trees, used for supervised symbolic parsing and concept library training.  
-- **predictions.json** → Stores latest model inference results (predicted equations). Used for evaluation against ground truth.  
+- **predictions.json** → Example predictions for comparison with ground truth.
 
 ---
 
@@ -90,16 +90,18 @@ To run the pipeline **directly with the latest improvements**:
 
 1.  **Clone the repository and navigate into the project directory:**
     ```bash
-    git clone [https://github.com/krishoncloud/SYMBA.git](https://github.com/krishoncloud/SYMBA.git)
+    git clone https://github.com/ML4SCI/SYMBA.git
     cd SYMBA/SYMBA_REG/SymbolicGPT_Krish_Malik
     ```
 
 2.  **Run the decoder with improved embeddings and labels:**
     ```bash
-    python src/decoder/sliding_window.py \
-      --embeddings src/embeddings/tnet_embeddings_new.json \
-      --labels src/labels/tokenized_gpt_labels_with_full_funcs.json
+    python src/decoder/sliding_window.py
     ```
+
+    The decoder locates the bundled embeddings and labels relative to the script.
+    It writes both checkpoints and `predictions.json` to `SymbolicGPT_Krish_Malik/artifacts/`,
+    leaving the example in `data/predictions.json` unchanged.
 
 ---
 
