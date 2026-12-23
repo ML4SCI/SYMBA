@@ -236,7 +236,9 @@ def pad_right(list, total_length=4, const=0):
     else:
         return list[0:total_length]
 
-def sympy_tokenize(expr, tokens_list=[], depth=0):
+def sympy_tokenize(expr, tokens_list=None, depth=0):
+    if tokens_list is None:
+        tokens_list = []
     if (expr.func == sp.core.symbol.Symbol) | (expr.func == sp.core.numbers.Integer):
         to_append = expr
     else:
