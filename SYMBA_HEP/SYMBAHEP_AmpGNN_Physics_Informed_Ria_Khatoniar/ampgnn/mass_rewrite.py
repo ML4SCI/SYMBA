@@ -105,8 +105,9 @@ def canonicalize_masses(
 
 
 def decanonicalize_masses(expr: str, slot_map: Dict[str, str]) -> str:
-    inv = {slot: sp for sp, slot in slot_map.items()}
-
+    inv = {slot: sp for sp, slot in slot_map.items() if slot}
+    if not inv:
+        return expr
 
     slots_sorted = sorted(inv.keys(), key=len, reverse=True)
     pattern = re.compile(
